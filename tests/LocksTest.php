@@ -102,12 +102,12 @@ class LocksTest extends PHPUnit\Framework\TestCase
     {
         $dir = Lock::getLocksDir();
         $filename = $dir . md5(serialize('test4')) . '.lock';
-        mkdir($filename, 0777, true);
+        @mkdir($filename, 0777, true);
         try {
-            Lock::acquire('test4');
+            Lock::acquire('test4', ['timeout' => 1]);
             throw new Exception('Should not get here');
         } catch (Exception $e) {
-            $this->assertTrue($e->getMessage() === 'Cannot acquire lock for "test4"');
+            $this->assertEquals($e->getMessage(), 'Cannot acquire lock for "test4"');
         }
     }
 
@@ -118,12 +118,12 @@ class LocksTest extends PHPUnit\Framework\TestCase
     {
         $dir = Lock::getLocksDir();
         $filename = $dir . md5(serialize('test5')) . '.lock';
-        mkdir($filename, 0777, true);
+        @mkdir($filename, 0777, true);
         try {
             Lock::exists('test5');
             throw new Exception('Should not get here');
         } catch (Exception $e) {
-            $this->assertTrue($e->getMessage() === 'Cannot check if lock named "test5" exists.');
+            $this->assertEquals($e->getMessage(), 'Cannot check if lock named "test5" exists.');
         }
     }
 }
